@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giáng Sinh An Lành - Merry Christmas</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: radial-gradient(circle at top, #1b2735 0%, #090a0f 100%);
+            color: #fff;
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+        }
+        canvas#snow {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 650px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            padding: 35px 25px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+        }
+        h1 {
+            font-size: 3rem;
+            color: #ff4d4d;
+            text-shadow: 0 0 15px rgba(255, 77, 77, 0.8), 0 0 25px #ffd700;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            font-size: 1.05rem;
+            color: #e0f7fa;
+            margin-bottom: 25px;
+        }
+        .tree-container {
+            position: relative;
+            margin: 15px auto 25px;
+            width: 160px;
+            height: 190px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .star {
+            font-size: 32px;
+            color: #ffd700;
+            text-shadow: 0 0 20px #ffd700;
+            animation: pulse 1.2s infinite alternate;
+            margin-bottom: -10px;
+            z-index: 3;
+        }
+        .tree-layer {
+            width: 0; height: 0;
+            border-left: solid transparent;
+            border-right: solid transparent;
+            border-bottom: solid #1e7e34;
+        }
+        .layer-1 { border-left-width: 45px; border-right-width: 45px; border-bottom-width: 55px; }
+        .layer-2 { border-left-width: 65px; border-right-width: 65px; border-bottom-width: 70px; margin-top: -25px; }
+        .layer-3 { border-left-width: 85px; border-right-width: 85px; border-bottom-width: 85px; margin-top: -30px; }
+        .trunk {
+            width: 28px; height: 30px;
+            background: #5d4037;
+            border-radius: 0 0 5px 5px;
+        }
+        .ornament {
+            position: absolute;
+            width: 10px; height: 10px;
+            border-radius: 50%;
+            animation: blink 1s infinite alternate;
+        }
+        .countdown {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        .time-box {
+            background: rgba(212, 36, 38, 0.85);
+            border: 2px solid #ffd700;
+            border-radius: 14px;
+            padding: 10px 14px;
+            min-width: 75px;
+        }
+        .time-box span {
+            display: block;
+            font-size: 1.7rem;
+            font-weight: bold;
+            color: #ffd700;
+        }
+        .wish-box {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 16px;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff8dc;
+            border: 1px dashed rgba(255, 215, 0, 0.6);
+        }
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        button {
+            background: linear-gradient(45deg, #d42426, #ff5252);
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        button:hover { transform: scale(1.05); }
+        button.music-btn { background: linear-gradient(45deg, #1e7e34, #28a745); }
+        @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.25); } }
+        @keyframes blink { 0% { opacity: 0.3; } 100% { opacity: 1; box-shadow: 0 0 10px #fff; } }
+    </style>
+</head>
+<body>
+    <canvas id="snow"></canvas>
+    <div class="container">
+        <h1>Merry Christmas!</h1>
+        <p class="subtitle">Chúc bạn một mùa Giáng Sinh ấm áp, an lành và tràn ngập niềm vui</p>
+
+        <div class="tree-container" id="tree">
+            <div class="star">★</div>
+            <div class="tree-layer layer-1"></div>
+            <div class="tree-layer layer-2"></div>
+            <div class="tree-layer layer-3"></div>
+            <div class="trunk"></div>
+        </div>
+
+        <div class="countdown">
+            <div class="time-box"><span id="days">00</span><small>Ngày</small></div>
+            <div class="time-box"><span id="hours">00</span><small>Giờ</small></div>
+            <div class="time-box"><span id="minutes">00</span><small>Phút</small></div>
+            <div class="time-box"><span id="seconds">00</span><small>Giây</small></div>
+        </div>
+
+        <div class="wish-box" id="wishDisplay">
+            🎄 Bấm nút bên dưới để mở hộp quà lời chúc Giáng Sinh! 🎁
+        </div>
+
+        <div class="btn-group">
+            <button onclick="newWish()">🎁 Mở Lời Chúc Mới</button>
+            <button class="music-btn" onclick="playJingleBells()">🔔 Phát Nhạc Jingle Bells</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('snow');
+        const ctx = canvas.getContext('2d');
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        const snowflakes = Array.from({ length: 100 }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 3.5 + 1,
+            d: Math.random() * 1 + 0.5
+        }));
+
+        function drawSnow() {
+            ctx.clearRect(0, 0, width, height);
+            ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+            ctx.beginPath();
+            for (let f of snowflakes) {
+                ctx.moveTo(f.x, f.y);
+                ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true);
+            }
+            ctx.fill();
+            for (let f of snowflakes) {
+                f.y += f.d;
+                f.x += Math.sin(f.y * 0.01) * 0.5;
+                if (f.y > height) { f.y = -5; f.x = Math.random() * width; }
+            }
+            requestAnimationFrame(drawSnow);
+        }
+        drawSnow();
+
+        const tree = document.getElementById('tree');
+        const lightColors = ['#ff4d4d', '#ffd700', '#00e5ff', '#ff66cc', '#ffffff'];
+        const positions = [
+            { top: 55, left: 75 }, { top: 75, left: 55 }, { top: 75, left: 95 },
+            { top: 105, left: 45 }, { top: 100, left: 75 }, { top: 105, left: 105 },
+            { top: 135, left: 30 }, { top: 140, left: 60 }, { top: 135, left: 90 }, { top: 140, left: 120 }
+        ];
+        positions.forEach((pos, i) => {
+            const dot = document.createElement('div');
+            dot.className = 'ornament';
+            dot.style.top = pos.top + 'px';
+            dot.style.left = pos.left + 'px';
+            dot.style.backgroundColor = lightColors[i % lightColors.length];
+            dot.style.animationDelay = (i * 0.2) + 's';
+            tree.appendChild(dot);
+        });
+
+        function updateCountdown() {
+            const now = new Date();
+            let year = now.getFullYear();
+            let xmas = new Date(year, 11, 25, 0, 0, 0);
+            if (now > xmas) xmas = new Date(year + 1, 11, 25, 0, 0, 0);
+            const diff = xmas - now;
+            document.getElementById('days').innerText = String(Math.floor(diff / 86400000)).padStart(2, '0');
+            document.getElementById('hours').innerText = String(Math.floor((diff / 3600000) % 24)).padStart(2, '0');
+            document.getElementById('minutes').innerText = String(Math.floor((diff / 60000) % 60)).padStart(2, '0');
+            document.getElementById('seconds').innerText = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        const wishes = [
+            "🎅 Chúc bạn một mùa Giáng Sinh an lành, ấm áp bên gia đình và những người thân yêu!",
+            "✨ Mong ông già Noel sẽ mang đến cho bạn thật nhiều sức khỏe, may mắn và thành công!",
+            "❄️ Giáng Sinh vui vẻ! Chúc mọi điều ước tốt đẹp nhất của bạn đều trở thành hiện thực!",
+            "🎁 Chúc bạn luôn giữ được nụ cười rạng rỡ và trái tim ấm áp giữa mùa đông lạnh giá!",
+            "🌟 Merry Christmas! Chúc bạn học tập tấn tới và ngập tràn hạnh phúc!"
+        ];
+        function newWish() {
+            document.getElementById('wishDisplay').innerText = wishes[Math.floor(Math.random() * wishes.length)];
+        }
+
+        function playJingleBells() {
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const notes = [
+                { f: 329.63, d: 0.25 }, { f: 329.63, d: 0.25 }, { f: 329.63, d: 0.5 },
+                { f: 329.63, d: 0.25 }, { f: 329.63, d: 0.25 }, { f: 329.63, d: 0.5 },
+                { f: 329.63, d: 0.25 }, { f: 392.00, d: 0.25 }, { f: 261.63, d: 0.35 },
